@@ -1,19 +1,26 @@
 package com.azaika.day01;
 
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Gatherers;
 
 public class DustyShed {
+
     public int solve(int[] input) {
-        Map<Integer, Integer> map = new HashMap<>();
-        for (int i = 0; i < input.length; i++) {
-            map.put(input[i], map.getOrDefault(input[i], 0) + 1);
-        }
-        return map.entrySet().stream()
+        return Arrays.stream(input)
+                .boxed()
+                .gather(Gatherers.fold(
+                        HashMap<Integer, Integer>::new,
+                        (map, element) -> {
+                            map.merge(element, 1, Integer::sum);
+                            return map;
+                        }))
+                .flatMap(map -> map.entrySet().stream())
                 .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
                 .limit(3)
-                .mapToInt(e -> e.getKey())
-                .reduce(1, (a, b) -> a * b);
+                .mapToInt(Map.Entry::getKey)
+                .reduce(1, Math::multiplyExact);
     }
 }
